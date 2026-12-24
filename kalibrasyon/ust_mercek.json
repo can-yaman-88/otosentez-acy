@@ -1,0 +1,14 @@
+{
+ "bozulma": [
+  0.1218,
+  -0.3344,
+  0.0,
+  0.0,
+  0.3519
+ ],
+ "sira": "k1, k2, p1, p2, k3",
+ "tarih": "2026-12-24",
+ "kamera": "RealSense D435i 244222075034, 1920x1080 renk",
+ "kaynak": "iki masa daması + telefonla ölçülen 14 kapak; analiz/telefon_20261224/betik/mercek_coz.py",
+ "not": "Mercek kameranın malıdır, kamera yerinden oynasa da değişmez. Kamera değişirse bu dosya silinir."
+}

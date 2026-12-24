@@ -146,7 +146,7 @@ class MasaKalibrasyonHesap(unittest.TestCase):
         cfg = md.oku()
         g = gercek_masa(cfg)
         ust_g, yan_g = kameralar_gercek()
-        ust_g = geo.Kamera(ust_g.fx, ust_g.fy, ust_g.cx, ust_g.cy, ust_g.T, [0.033, 0, 0, 0, 0], ad="ust")
+        ust_g = geo.Kamera(ust_g.fx, ust_g.fy, ust_g.cx, ust_g.cy, ust_g.T, [0.105, -0.2, 0, 0, 0], ad="ust")
         rng = np.random.default_rng(5)
         n = md.kose_sayisi(cfg)
         t = {"ust": {}, "yan": {}}
@@ -157,19 +157,20 @@ class MasaKalibrasyonHesap(unittest.TestCase):
                 t[kam][ad] = [[i, float(a), float(b)] for i, (a, b) in enumerate(uv) if k.karede_mi((a, b), 5)]
         kapak = np.array([[175.0, -319.0, 182.4], [-60.0, -350.0, 182.4], [260.0, -187.0, 182.4]])
         hata = {}
-        sigma = md.UST_K1_SIGMA
+        sigma = md.UST_K1_SIGMA, md.UST_K2_SIGMA
         try:
-            for ad, s in (("mercekli", sigma), ("merceksiz", 1e-7)):
-                md.UST_K1_SIGMA = s
+            for ad, s in (("mercekli", sigma), ("merceksiz", (1e-7, 1e-7))):
+                md.UST_K1_SIGMA, md.UST_K2_SIGMA = s
                 c = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dokunuslar(g, cfg))
                 r = c.coz()
                 self.assertEqual(r["sorunlar"], [])
                 u, _ = c.kameralar()
                 hata[ad] = max(np.linalg.norm(geo.bilinen_yukseklikte(u, *ust_g.izdusum(p), p[2])[:2] - p[:2]) for p in kapak)
                 if ad == "mercekli":
-                    self.assertAlmostEqual(r["kameralar"]["ust"]["k1"], 0.033, delta=0.012)
+                    self.assertAlmostEqual(r["kameralar"]["ust"]["k1"], 0.105, delta=0.03)
+                    self.assertAlmostEqual(r["kameralar"]["ust"]["k2"], -0.2, delta=0.1)
         finally:
-            md.UST_K1_SIGMA = sigma
+            md.UST_K1_SIGMA, md.UST_K2_SIGMA = sigma
         self.assertLess(hata["mercekli"], 1.8)
         self.assertGreater(hata["merceksiz"], 1.5 * hata["mercekli"])
 
@@ -178,12 +179,35 @@ class MasaKalibrasyonHesap(unittest.TestCase):
         import kameralar as km
         yeni, _, _ = km.yukle()
         eski, _, _ = km.yukle(Path(KOK) / "veri" / "masa_kalibrasyon" / "iki_kamera_20261223_190126_merceksiz.json")
-        self.assertTrue(0.01 < yeni.bozulma[0] < 0.06)
+        np.testing.assert_allclose(yeni.bozulma, md.ust_kamera()[0].bozulma, atol=1e-6)
         for xy in ((174.8, -319.2), (259.9, -187.4), (209.9, -212.5)):
             uv = eski.izdusum(np.array([*xy, 182.565]))
             d = geo.bilinen_yukseklikte(yeni, *uv, 182.565)[:2] - xy
-            self.assertTrue(1.5 < d[0] < 4.5, d)
+            self.assertTrue(4.0 < d[0] < 7.5, d)
             self.assertLess(abs(d[1]), 1.5)
+
+    def test_olculmus_mercek_sabit_kalir(self):
+        """ust_mercek.json varsa çözücü merceği değiştirmez; k3 de korunur."""
+        ust0, olculmus = md.ust_kamera()
+        self.assertTrue(olculmus)
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        ust_g, yan_g = kameralar_gercek()
+        ust_g = geo.Kamera(ust_g.fx, ust_g.fy, ust_g.cx, ust_g.cy, ust_g.T, ust0.bozulma, ad="ust")
+        rng = np.random.default_rng(6)
+        n = md.kose_sayisi(cfg)
+        t = {"ust": {}, "yan": {}}
+        for ad in ("SAG", "SOL"):
+            P = md.kose_robot(g, ad, np.arange(n))
+            for kam, k in (("ust", ust_g), ("yan", yan_g)):
+                uv = k.izdusum(P) + rng.normal(0, 0.2, (n, 2))
+                t[kam][ad] = [[i, float(a), float(b)] for i, (a, b) in enumerate(uv) if k.karede_mi((a, b), 5)]
+        c = md.Cozucu(cfg, t, ust0, yk.tahmin(), dokunuslar=dokunuslar(g, cfg), mercek_sabit=True)
+        self.assertEqual(c.coz()["sorunlar"], [])
+        u, _ = c.kameralar()
+        np.testing.assert_array_equal(u.bozulma, ust0.bozulma)
+        for p in np.array([[175.0, -319.0, 182.4], [-60.0, -350.0, 182.4], [-213.0, -115.0, 182.4]]):
+            self.assertLess(np.linalg.norm(geo.bilinen_yukseklikte(u, *ust_g.izdusum(p), p[2])[:2] - p[:2]), 1.8)
 
     def test_kotu_dokunus_reddedilir(self):
         cfg = md.oku()
