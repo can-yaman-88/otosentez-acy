@@ -8,8 +8,8 @@
  "tasarim_kare_mm": 38.0,
  "tasarim_isaret_mm": 28.0,
  "kare_mm": {
-  "x": 36.904,
-  "y": 36.73,
+  "x": 36.915,
+  "y": 36.721,
   "belirsizlik_mm": 0.1,
   "kaynak": "dokunuşlu çözüm (2026-12-24); cetvel 258/7 ve 331/9"
  },
@@ -20,20 +20,20 @@
   "SAG": {
    "ilk_id": 0,
    "merkez": [
-    -85.7,
-    -300.07
+    -85.66,
+    -300.06
    ],
-   "aci_deg": -0.464,
-   "kaynak": "2026-12-24 09:55 kalem dokunuşu + iki kamera ortak çözümü"
+   "aci_deg": -0.463,
+   "kaynak": "2026-12-24 11:39 kalem dokunuşu + iki kamera ortak çözümü"
   },
   "SOL": {
    "ilk_id": 35,
    "merkez": [
-    211.42,
-    -302.63
+    211.4,
+    -302.62
    ],
-   "aci_deg": -0.504,
-   "kaynak": "2026-12-24 09:55 kalem dokunuşu + iki kamera ortak çözümü"
+   "aci_deg": -0.502,
+   "kaynak": "2026-12-24 11:39 kalem dokunuşu + iki kamera ortak çözümü"
   }
  },
  "dokunulacak_koseler": {

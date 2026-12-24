@@ -150,7 +150,8 @@ def tara(a):
         return 2
     ust, yan, _ = km.yukle()
     ref = km.ust_referansi()
-    c = md.Cozucu(cfg, tespit, geo.Kamera.ust_kamera_json(), yan, referans=ref)
+    ust0, olculmus = md.ust_kamera()
+    c = md.Cozucu(cfg, tespit, ust0, yan, referans=ref, mercek_sabit=olculmus)
     r = c.coz()
     print("Kabaca çözüm (15 Aralık masa noktasına bağlı, yalnızca dokunuş için ilk tahmin):")
     if ref:
@@ -381,7 +382,7 @@ def _rapor_yaz(r):
     for k, v in r["kameralar"].items():
         print("  {} kamera: {} köşe ({} atıldı), hata {:.2f} px, en büyük {:.2f} px".format(
             k, v["kose"], v["atilan"], v["rms_px"] or 0, v["max_px"] or 0))
-    print("  üst kamera: k1 {:+.3f}".format(r["kameralar"]["ust"]["k1"]))
+    print("  üst kamera: k1 {:+.3f}, k2 {:+.3f}, k3 {:+.3f}".format(*(r["kameralar"]["ust"][k] for k in ("k1", "k2", "k3"))))
     y = r["kameralar"]["yan"]
     print("  yan kamera: odak {:.0f} px, k1 {:+.3f}, merkez {} mm, masadan {:.0f} mm, {:.1f}° aşağı".format(
         y["f_px"], y["k1"], y["merkez_mm"], y["masadan_mm"], y["asagi_egim_deg"]))
@@ -413,7 +414,8 @@ def coz(a):
     if len(dok["dokunuslar"]) < 6:
         print("En az 6 köşe gerekli (her damadan 3); {} var.".format(len(dok["dokunuslar"])))
         return 2
-    c = md.Cozucu(cfg, tarama["tespit"], geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dok["dokunuslar"])
+    ust0, olculmus = md.ust_kamera()
+    c = md.Cozucu(cfg, tarama["tespit"], ust0, yk.tahmin(), dokunuslar=dok["dokunuslar"], mercek_sabit=olculmus)
     r = c.coz()
     print("Ortak çözüm (tarama {}, dokunuş {}):".format(tarama["tarih"], dok["tarih"]))
     _rapor_yaz(r)

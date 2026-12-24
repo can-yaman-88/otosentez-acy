@@ -9,8 +9,8 @@ birer fotoğraf çekti. Kol hareket etmedi. Aynı iş telefon yükseltildikten s
 | Telefonun yeri (robot, mm) | (371, −627), masadan 23 cm | (400, −654), masadan 38 cm |
 | Damalarda hata (telefon) | 1,5 piksel | 0,8 piksel |
 | Kapak nasıl ölçüldü | kapağın kenarları (yan + telefon) | etiket (telefon, dört yerde yan kamera da) |
-| Üst kameranın hatası, şimdiki kalibrasyon | ort. 2,5 mm, en çok 3,8 mm | ort. 2,1 mm, en çok 2,8 mm |
-| Mercek iki sayıyla (k1 + k2) | ort. 0,6 mm | ort. 0,6 mm, en çok 1,0 mm |
+| Üst kameranın hatası, 24 Aralık'taki kalibrasyon (yalnız k1) | ort. 2,5 mm, en çok 3,8 mm | ort. 2,1 mm, en çok 2,8 mm |
+| Mercek iki sayıyla, yalnız damalardan (k1 + k2) | ort. 0,6 mm | ort. 0,6 mm, en çok 1,0 mm |
 
 ## Sonuç
 
@@ -21,7 +21,25 @@ birer fotoğraf çekti. Kol hareket etmedi. Aynı iş telefon yükseltildikten s
 - Telefon ölçümü robotun gövdesiyle sınandı: 0,3 mm içinde. Tutucuda fark ≈ 1 mm.
 - Bu düzeltme için üçüncü kamera gerekmiyor.
 
-**Düzeltme (k2) henüz koda ve kalibrasyona eklenmedi.** Sıradaki iş bu.
+## Düzeltme (24 Aralık, koda ve kalibrasyona eklendi)
+
+Yalnız damalardan çözülen k1 + k2 damaların üstünde doğru, ama damaların görmediği görüntü kenarında,
+bırakma köşesinde (−213, −115), 4-5 mm şaşıyor. Bu yüzden mercek (k1, k2, k3) damalarla birlikte, yeri
+telefonla ölçülen 12 kapak ve bırakma köşesindeki 2 kapakla bir kez çözüldü: `betik/mercek_coz.py`, verisi
+`mercek_noktalari.json`, sonucu `kalibrasyon/ust_mercek.json`. `masa_kalibre.py` artık merceği buradan alıyor
+ve çözmüyor. Kalibrasyon 23 Aralık taraması ve kalem dokunuşlarıyla yeniden çözüldü, kamera pozları bugünün
+12 fotoğrafının medyanıyla yenilendi.
+
+| İki kameralı konumun hatası | Önce (yalnız k1) | Şimdi |
+|---|---|---|
+| Telefonla ölçülen 12 yer | ort. 2,6 mm, en çok 4,4 mm | ort. 1,0 mm, en çok 2,5 mm |
+| Üst kamera tek başına, dışarıda bırakılan kapakta | | ort. 0,8 mm, en çok 2,0 mm |
+
+Sınırlar:
+
+- Bu 12 yer merceğin çözümünde de kullanıldı; bağımsız sınama, robotla yeni bir denemede yapılacak.
+- Bırakma köşesinde iki kamera da görüntünün kenarında. Orada konum yalnız ±3 mm güvenilir (fotoğraflardan biri çözüm dışında bırakılınca 3,3 mm şaşıyor).
+- Eski kalibrasyon: `veri/masa_kalibrasyon/iki_kamera_20261224_k1.json` ve `masa_damalari_20261224_k1.json`.
 
 ## Tur 2'de fotoğraf eşleşmesi
 
