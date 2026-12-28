@@ -17,3 +17,6 @@ veri/kalibrasyon_cekimi/
 veri/masa_kalibrasyon/
 # Yeni adim fotograflari (yan kamera insanlari gorebilir); eskiler depoda kaliyor
 robot/adim_kayit/*.png
+# Ekran (arayuz/): gecici fotograflar ve gunlukler; kalibrasyon yedekleri yalniz bu bilgisayarda
+arayuz/gecici/
+kalibrasyon/yedek/

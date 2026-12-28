@@ -63,6 +63,7 @@ otosentez/
 │   ├── grab_point.py            bir pikselde RealSense derinliğini okuma (7×7 pencere, 30 kare)
 │   ├── kalibrasyon.json         geçerli kalibrasyon (dönüşüm, düzlem, doğrulama, varsayımlar)
 │   └── data/                    kalibrasyonun girdisi: color.png, depth_m.npy, intrinsics.json, overlay.png
+├── arayuz/                      robot kol ekranı: deneme ve kalibrasyon tarayıcıdan (bkz. 6.4)
 ├── robot/                       hareket ve kavrama
 │   ├── beher_tasi.py            güvenli al-taşı-bırak örneği + Tasiyici güvenlik sınıfı
 │   ├── sise_tut.py              renkli kapaklı şişeyi bulup kavrama (ilk, kamerasız deneme)
@@ -335,6 +336,32 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 **Robotsuz ve kamerasız denenebilenler:** `python -m unittest discover -s tests`; `masa_kalibre.py tara|denetle --goruntu UST.png YAN.png`; `deneme_dongusu.py --goruntu UST.png YAN.png` (plan modu).
 
 **Denenmeyenler (24 Aralık):** başlangıç konumundan başlama, oraya dönüş ve kendiliğinden yeniden deneme; şişeyi hedefe taşıma; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler). Masa yüksekliği −9,335 mm varsayılıyor.
+
+### 6.4 Robot kol ekranı (28 Aralık)
+
+Denemeyi ve kalibrasyonu komut yazmadan, tarayıcıdan yapmak için. Yeni paket istemez; ekran yalnız onu açan bilgisayarda görünür.
+
+```
+py -3.12 arayuz\ac.py            # ekranı açar (http://127.0.0.1:8765)
+py -3.12 arayuz\ac.py --sahte    # gerçek kola ve kameralara bağlanmadan denemek için
+```
+
+- **Çalıştırma ve deneme:** bırakma yeri kolun erişebildiği alandan seçilir ya da X/Y yazılır. "Bak ve planla" iki kameradan bakıp planı çıkarır; kol ancak plan geçerse ve aynı değerlerle başlar. Fotoğraflar ve günlük adım adım görünür, önceki denemeler bütün ayrıntılarıyla açılır, sonucu elle düzeltilebilir.
+- **Kalibrasyon:** tara, kalemle dokun, yeniden tara, hesapla, denetle, bilek yönü. Kamera oynadıysa yalnız yenile ve denetle. Her değişiklikten önce eski ayar `kalibrasyon/yedek/` içine alınır, ekrandan geri dönülür. Yeni hesap `duzeltme.json`'ı sıfırlamaz; ekran sıfırlamayı önerir.
+- **Durdur** kolu olduğu yerde durdurur, tutucuya dokunmaz. Tarayıcı kapanırsa iş sürer; ekran programı kapanırsa kol durur. Bu düğme fiziksel acil durdurmanın yerini tutmaz.
+- **Ekranda olmayanlar:** `--kuru-atla`, `--yuk-asimi-izni`, `--eski-kalibrasyon`, `adim.py git/tutucu`, `iki_kamera_kalibre.py cek`. Hiçbir güvenlik denetimi ekrandan atlanamaz.
+
+| Dosya | Ne yapar |
+|---|---|
+| `arayuz/ac.py` | Ekranı açar |
+| `arayuz/sunucu.py` | Yerel sunucu: hangi iş ne zaman başlayabilir, plan kuralı, durdurma |
+| `arayuz/kos.py` | Bir işi ayrı süreçte koşar: var olan betikleri değiştirmeden çağırır, olanları ekrana bildirir |
+| `arayuz/gecmis.py`, `arayuz/ayarlar.py` | Önceki denemeler; kalibrasyon yedekleri |
+| `arayuz/sahte.py` | `--sahte`: sahte kol ve çizilmiş görüntüler, geçici klasörde (gerçek kayıtlara ve kalibrasyona yazmaz) |
+| `arayuz/sayfa/` | Sayfanın kendisi |
+| `tests/test_arayuz.py` | Durdurma, plan kuralı, yerel sunucunun kapıları, kayıtlar, yedekler ve sahte kolla baştan sona |
+
+**Denenmedi:** gerçek kol ve gerçek kameralarla.
 
 ---
 
